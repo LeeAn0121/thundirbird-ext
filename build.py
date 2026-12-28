@@ -5,7 +5,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "dist" / "recipient-fill.xpi"
-SOURCES = ["manifest.json", "background.js", "compose/fill-recipient.js"]
+SOURCES = [
+    "manifest.json",
+    "shared/template-settings.js",
+    "background/contacts.js",
+    "background/main.js",
+    "compose/fill-recipient.js",
+    "options/options.html",
+    "options/options.css",
+    "options/options.js",
+]
 
 
 def main() -> None:

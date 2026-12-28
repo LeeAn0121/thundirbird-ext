@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <title>수신자 이름 자동 입력 설정</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <label class="row">
+      <input type="checkbox" id="is-template-enabled">
+      새 메일과 답장에 양식 넣기
+    </label>
+
+    <label for="template">양식 (HTML)</label>
+    <textarea id="template" spellcheck="false"></textarea>
+
+    <p class="help">
+      자리표시자: <code>{{수신}}</code> 받는 사람 이름 (주소록, 자동 갱신) ·
+      <code>{{발신}}</code> 계정 이름 · <code>{{회사}}</code> 계정 조직 ·
+      <code>{{이메일}}</code> 계정 메일 주소.
+      계정 이름과 조직은 계정 설정 &gt; 기본 정보에서 바꾼다.
+    </p>
+
+    <div class="row">
+      <button id="save">저장</button>
+      <button id="reset">기본 양식으로 되돌리기</button>
+      <span id="status"></span>
+    </div>
+
+    <script src="../shared/template-settings.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

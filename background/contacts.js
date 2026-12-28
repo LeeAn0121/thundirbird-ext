@@ -1,23 +1,9 @@
 /**
- * Background script.
- *
- * Polls every open compose tab, resolves the "To" recipients to address book
- * names, and sends the joined names to the compose script, which writes them
- * into the "수신 :" line of the mail template.
- *
- * Thunderbird has no "recipients changed" event, so polling is used.
+ * Resolves compose recipients to address book names.
  */
-
-const POLL_INTERVAL_MS = 1000;
-const NAME_SEPARATOR = ", ";
 
 /** Email (lower case) -> contact name. Empty string means "no contact". */
 const contactNameCache = new Map();
-
-/** Compose tab id -> last name text that the compose script accepted. */
-const deliveredNames = new Map();
-
-let isSyncRunning = false;
 
 /**
  * Returns the display name of an address book contact.
@@ -119,64 +105,6 @@ async function resolveRecipientName(recipient) {
   return contactName || displayName || email;
 }
 
-/**
- * Sends the current recipient names of one compose tab to its compose script.
- *
- * @param {number} tabId - The compose tab id.
- * @returns {Promise<void>}
- *
- * The send is skipped if the compose script already accepted the same text.
- * If the compose script is not ready, `tabs.sendMessage` throws and the next
- * poll retries.
- */
-async function syncComposeTab(tabId) {
-  const details = await messenger.compose.getComposeDetails(tabId);
-  const names = await Promise.all(details.to.map(resolveRecipientName));
-  const nameText = names.filter(Boolean).join(NAME_SEPARATOR);
-
-  if (deliveredNames.get(tabId) === nameText) {
-    return;
-  }
-
-  const isAccepted = await messenger.tabs.sendMessage(tabId, {
-    type: "fill-recipient",
-    name: nameText,
-  });
-
-  if (isAccepted) {
-    deliveredNames.set(tabId, nameText);
-  }
-}
-
-/**
- * Syncs all open compose tabs. Skips the run if the previous run is active.
- *
- * @returns {Promise<void>}
- */
-async function syncAllComposeTabs() {
-  if (isSyncRunning) {
-    return;
-  }
-
-  isSyncRunning = true;
-
-  try {
-    const composeTabs = await messenger.tabs.query({ type: "messageCompose" });
-
-    for (const tab of composeTabs) {
-      await syncComposeTab(tab.id).catch(() => {});
-    }
-  } finally {
-    isSyncRunning = false;
-  }
-}
-
-// Registration
-
-messenger.composeScripts.register({
-  js: [{ file: "compose/fill-recipient.js" }],
-});
-
 for (const contactEvent of [
   messenger.contacts.onCreated,
   messenger.contacts.onUpdated,
@@ -184,13 +112,3 @@ for (const contactEvent of [
 ]) {
   contactEvent.addListener(() => contactNameCache.clear());
 }
-
-messenger.tabs.onRemoved.addListener((tabId) => deliveredNames.delete(tabId));
-
-messenger.compose.onBeforeSend.addListener(async (tab) => {
-  deliveredNames.delete(tab.id);
-
-  await syncComposeTab(tab.id).catch(() => {});
-});
-
-setInterval(syncAllComposeTabs, POLL_INTERVAL_MS);

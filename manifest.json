@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "수신자 이름 자동 입력",
-  "version": "1.0.0",
-  "description": "메일 양식의 '수신 :' 줄에 받는 사람의 주소록 이름을 자동으로 입력한다.",
+  "version": "1.1.0",
+  "description": "메일 양식을 넣고 '수신' 자리에 받는 사람의 주소록 이름을 자동으로 입력한다.",
   "browser_specific_settings": {
     "gecko": {
       "id": "recipient-fill@koolsign.net",
@@ -10,7 +10,14 @@
     }
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": [
+      "shared/template-settings.js",
+      "background/contacts.js",
+      "background/main.js"
+    ]
   },
-  "permissions": ["compose", "addressBooks"]
+  "options_ui": {
+    "page": "options/options.html"
+  },
+  "permissions": ["compose", "addressBooks", "accountsRead", "storage"]
 }
