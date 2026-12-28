@@ -59,9 +59,17 @@
 | 파일 | 역할 |
 |---|---|
 | `manifest.json` | 확장 정의 (MV2, 권한: `compose`, `addressBooks`, `accountsRead`, `storage`) |
+| `_locales/` | 확장 이름과 설명 (영어, 한국어) |
+| `icons/` | 확장 아이콘 (`tools/make_icons.py`로 생성) |
 | `shared/template-settings.js` | 기본 양식, 설정 읽기 |
 | `background/contacts.js` | 받는 사람 → 주소록 이름 변환 |
 | `background/main.js` | 양식 생성, 작성 창 폴링 |
 | `compose/fill-recipient.js` | 작성 창 본문에 양식 삽입, 수신 이름 입력 |
 | `options/` | 설정 화면 |
 | `build.py` | `.xpi`(ZIP) 패키징 |
+| `tools/make_icons.py` | 아이콘 PNG 생성 (표준 라이브러리만 사용) |
+| `docs/ATN-listing.md` | addons.thunderbird.net 등록 정보와 검토자 메모 |
+
+## 라이선스
+
+MIT. `LICENSE` 파일을 참고한다.
