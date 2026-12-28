@@ -1,0 +1,8 @@
+{
+  "extensionName": {
+    "message": "Recipient Name Auto Fill"
+  },
+  "extensionDescription": {
+    "message": "Inserts a greeting template into new mails and replies, and fills the recipient's address book name into it."
+  }
+}

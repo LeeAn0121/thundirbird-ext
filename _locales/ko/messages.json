@@ -1,0 +1,8 @@
+{
+  "extensionName": {
+    "message": "수신자 이름 자동 입력"
+  },
+  "extensionDescription": {
+    "message": "새 메일과 답장에 인사 양식을 넣고, 받는 사람의 주소록 이름을 자동으로 입력한다."
+  }
+}
