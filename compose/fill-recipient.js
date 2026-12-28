@@ -121,6 +121,33 @@ function hasFillTarget() {
 }
 
 /**
+ * Parses template HTML into safe nodes for the compose body.
+ *
+ * @param {string} html - The rendered template HTML.
+ * @returns {Node[]} The body nodes of the parsed document, imported into this document.
+ *
+ * `DOMParser` creates an inert document, so nothing runs during parsing.
+ * Script-like elements and `on*` event attributes are removed before import.
+ */
+function parseTemplateNodes(html) {
+  const parsedDocument = new DOMParser().parseFromString(html, "text/html");
+
+  for (const element of parsedDocument.body.querySelectorAll("script, iframe, object, embed")) {
+    element.remove();
+  }
+
+  for (const element of parsedDocument.body.querySelectorAll("*")) {
+    for (const attribute of [...element.attributes]) {
+      if (attribute.name.toLowerCase().startsWith("on")) {
+        element.removeAttribute(attribute.name);
+      }
+    }
+  }
+
+  return [...parsedDocument.body.childNodes].map((node) => document.importNode(node, true));
+}
+
+/**
  * Inserts the template at the top of the body, if the background returns one.
  *
  * @returns {Promise<void>}
@@ -136,10 +163,7 @@ async function insertTemplate() {
     return;
   }
 
-  const templateElement = document.createElement("template");
-
-  templateElement.innerHTML = html;
-  document.body.prepend(templateElement.content);
+  document.body.prepend(...parseTemplateNodes(html));
 }
 
 browser.runtime.onMessage.addListener((message) => {

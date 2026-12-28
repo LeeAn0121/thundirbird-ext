@@ -54,7 +54,7 @@ Privacy: all data stays on your computer. The add-on sends no network requests.
 ## Notes to Reviewer
 
 - No minified or generated code. Source: https://github.com/LeeAn0121/thundirbird-ext
-- `compose/fill-recipient.js` uses `template.innerHTML` to insert the mail template. The HTML comes only from the user's own template on the options page (stored in `storage.local`). Values from identities are HTML-escaped in `background/main.js` (`escapeHtml`). Compose editor content is not executed.
+- `compose/fill-recipient.js` inserts the mail template with `DOMParser.parseFromString` (inert document). It removes `script`, `iframe`, `object`, `embed` elements and `on*` attributes, then imports the nodes. No `innerHTML` assignment. The HTML comes only from the user's own template on the options page (`storage.local`). Identity values are HTML-escaped in `background/main.js` (`escapeHtml`).
 - `background/main.js` polls open compose tabs every 1 second, because Thunderbird has no "recipients changed" event. It only calls `compose.getComposeDetails` and `contacts.quickSearch` (results cached).
 - Permissions: `compose` (read recipients, compose script), `addressBooks` (contact names), `accountsRead` (identity name and organization), `storage` (template settings).
 - Test: open the options page, keep the default template, write a new mail, add a recipient from the address book. The "수신 :" line shows the contact name.
